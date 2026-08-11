@@ -122,7 +122,9 @@ static tTVPAtExit TVPShutdownWaveSoundBuffersAtExit( TVP_ATEXIT_PRI_PREPARE, TVP
 // tTJSNI_QueueSoundBuffer
 //---------------------------------------------------------------------------
 extern void TVPRegisterTSSWaveDecoderCreator();
+#ifdef TVP_COMPILING_KRKRSDL2
 extern tTVPWaveDecoder *TVPCreateOggVorbisDecoder(const ttstr &storagename);
+#endif
 tjs_int tTJSNI_QueueSoundBuffer::GlobalVolume = 100000;
 tTVPSoundGlobalFocusMode tTJSNI_QueueSoundBuffer::GlobalFocusMode = sgfmNeverMute;
 //---------------------------------------------------------------------------
@@ -476,11 +478,13 @@ void tTJSNI_QueueSoundBuffer::Open(const ttstr & storagename) {
 
 	Clear();
 
+#ifdef TVP_COMPILING_KRKRSDL2
 	ttstr extension(TVPExtractStorageExt(storagename));
 	extension.ToLowerCase();
 	if(extension == TJS_W(".ogg"))
 		Decoder = TVPCreateOggVorbisDecoder(storagename);
 	else
+#endif
 		Decoder = TVPCreateWaveDecoder(storagename);
 	if(!Decoder) TVPThrowExceptionMessage(TVPUnknownWaveFormat, storagename);
 

@@ -9807,7 +9807,7 @@ bool tTJSNI_Font::GetFontFaceIsFileName() const
 //---------------------------------------------------------------------------
 tjs_int tTJSNI_Font::GetTextWidthDirect(const ttstr & text)
 {
-	GetCurrentRasterizer()->ApplyFont( Font );
+	GetCurrentRasterizer()->ApplyFont( GetFont() );
 	tjs_uint width = 0;
 	const tjs_char *buf = text.c_str();
 	while(*buf)
@@ -9822,49 +9822,49 @@ tjs_int tTJSNI_Font::GetTextWidthDirect(const ttstr & text)
 //---------------------------------------------------------------------------
 tjs_int tTJSNI_Font::GetTextWidth(const ttstr & text)
 {
-	if( Layer ) return Layer->GetTextWidth(text);
-	else return GetTextWidthDirect(text);
+	if( Layer && Layer->GetMainImage() ) return Layer->GetTextWidth(text);
+	return GetTextWidthDirect(text);
 }
 //---------------------------------------------------------------------------
 tjs_int tTJSNI_Font::GetTextHeight(const ttstr & text)
 {
-	if( Layer ) return Layer->GetTextHeight(text);
-	else return std::abs(Font.Height);
+	if( Layer && Layer->GetMainImage() ) return Layer->GetTextHeight(text);
+	return std::abs(GetFont().Height);
 }
 //---------------------------------------------------------------------------
 double tTJSNI_Font::GetEscWidthX(const ttstr & text)
 {
-	if( Layer ) return Layer->GetEscWidthX(text);
-	else return std::cos(Font.Angle * (M_PI/1800)) * GetTextWidthDirect(text);
+	if( Layer && Layer->GetMainImage() ) return Layer->GetEscWidthX(text);
+	return std::cos(GetFont().Angle * (M_PI/1800)) * GetTextWidthDirect(text);
 }
 //---------------------------------------------------------------------------
 double tTJSNI_Font::GetEscWidthY(const ttstr & text)
 {
-	if( Layer ) return Layer->GetEscWidthY(text);
-	else return std::sin(Font.Angle * (M_PI/1800)) * (-GetTextWidthDirect(text));
+	if( Layer && Layer->GetMainImage() ) return Layer->GetEscWidthY(text);
+	return std::sin(GetFont().Angle * (M_PI/1800)) * (-GetTextWidthDirect(text));
 }
 //---------------------------------------------------------------------------
 double tTJSNI_Font::GetEscHeightX(const ttstr & text)
 {
-	if( Layer ) return Layer->GetEscHeightX(text);
-	else return std::sin(Font.Angle * (M_PI/1800)) * std::abs(Font.Height);
+	if( Layer && Layer->GetMainImage() ) return Layer->GetEscHeightX(text);
+	return std::sin(GetFont().Angle * (M_PI/1800)) * std::abs(GetFont().Height);
 }
 //---------------------------------------------------------------------------
 double tTJSNI_Font::GetEscHeightY(const ttstr & text)
 {
-	if( Layer ) return Layer->GetEscHeightY(text);
-	else return std::cos(Font.Angle * (M_PI/1800)) * std::abs(Font.Height);
+	if( Layer && Layer->GetMainImage() ) return Layer->GetEscHeightY(text);
+	return std::cos(GetFont().Angle * (M_PI/1800)) * std::abs(GetFont().Height);
 }
 //---------------------------------------------------------------------------
 void tTJSNI_Font::GetFontGlyphDrawRect( const ttstr & text, tTVPRect& area )
 {
-	if( Layer )
+	if( Layer && Layer->GetMainImage() )
 	{
 		Layer->GetFontGlyphDrawRect(text,area);
 	}
 	else
 	{
-		GetCurrentRasterizer()->ApplyFont( Font );
+		GetCurrentRasterizer()->ApplyFont( GetFont() );
 		GetCurrentRasterizer()->GetGlyphDrawRect( text, area );
 	}
 }

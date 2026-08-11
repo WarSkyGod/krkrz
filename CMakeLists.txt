@@ -480,44 +480,53 @@ list(APPEND LIBJPEG_SIMD_SOURCES
 # 	external/libjpeg-turbo/simd/jsimdcpu.asm
 # )
 
+if(WIN32)
+	set(LIBFREETYPE_DEBUG_SOURCE external/freetype/builds/windows/ftdebug.c)
+else()
+	set(LIBFREETYPE_DEBUG_SOURCE external/freetype/src/base/ftdebug.c)
+endif()
+
 list(APPEND LIBFREETYPE_SOURCES
 	external/freetype/src/autofit/autofit.c
-	external/freetype/src/bdf/bdf.c
-	external/freetype/src/cff/cff.c
 	external/freetype/src/base/ftbase.c
+	external/freetype/src/base/ftbbox.c
+	external/freetype/src/base/ftbdf.c
 	external/freetype/src/base/ftbitmap.c
-	external/freetype/src/cache/ftcache.c
-	external/freetype/builds/windows/ftdebug.c
+	external/freetype/src/base/ftcid.c
+	${LIBFREETYPE_DEBUG_SOURCE}
 	external/freetype/src/base/ftfstype.c
 	external/freetype/src/base/ftgasp.c
 	external/freetype/src/base/ftglyph.c
-	external/freetype/src/gzip/ftgzip.c
+	external/freetype/src/base/ftgxval.c
 	external/freetype/src/base/ftinit.c
-	external/freetype/src/lzw/ftlzw.c
+	external/freetype/src/base/ftmm.c
+	external/freetype/src/base/ftotval.c
+	external/freetype/src/base/ftpatent.c
+	external/freetype/src/base/ftpfr.c
 	external/freetype/src/base/ftstroke.c
 	external/freetype/src/base/ftsystem.c
-	external/freetype/src/smooth/smooth.c
-	external/freetype/src/base/ftbbox.c
-	external/freetype/src/base/ftfntfmt.c
-	external/freetype/src/base/ftmm.c
-	external/freetype/src/base/ftpfr.c
 	external/freetype/src/base/ftsynth.c
 	external/freetype/src/base/fttype1.c
 	external/freetype/src/base/ftwinfnt.c
-	external/freetype/src/base/ftlcdfil.c
-	external/freetype/src/base/ftgxval.c
-	external/freetype/src/base/ftotval.c
-	external/freetype/src/base/ftpatent.c
+	external/freetype/src/bdf/bdf.c
+	external/freetype/src/bzip2/ftbzip2.c
+	external/freetype/src/cache/ftcache.c
+	external/freetype/src/cff/cff.c
+	external/freetype/src/cid/type1cid.c
+	external/freetype/src/gzip/ftgzip.c
+	external/freetype/src/lzw/ftlzw.c
 	external/freetype/src/pcf/pcf.c
 	external/freetype/src/pfr/pfr.c
 	external/freetype/src/psaux/psaux.c
 	external/freetype/src/pshinter/pshinter.c
-	external/freetype/src/psnames/psmodule.c
+	external/freetype/src/psnames/psnames.c
 	external/freetype/src/raster/raster.c
+	external/freetype/src/sdf/sdf.c
 	external/freetype/src/sfnt/sfnt.c
+	external/freetype/src/smooth/smooth.c
+	external/freetype/src/svg/svg.c
 	external/freetype/src/truetype/truetype.c
 	external/freetype/src/type1/type1.c
-	external/freetype/src/cid/type1cid.c
 	external/freetype/src/type42/type42.c
 	external/freetype/src/winfonts/winfnt.c
 )
@@ -1264,4 +1273,3 @@ if( ANDROID )
                         )
 endif()
 endif()
-

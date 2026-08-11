@@ -391,13 +391,25 @@ tBaseFreeTypeFace* tTVPFreeTypeFaceList::GetFace( const tjs_string& facename, tj
 			FontInfo* font = *f;
 			return new tGenericFreeTypeFace( ttstr( font->filename ), TVP_FACE_OPTIONS_FACE_INDEX( font->index ), font->file.get() );
 		}
-	} else {
-		FaceKey key( facename, options&( TVP_TF_ITALIC | TVP_TF_BOLD ) );
-		auto i = systemfont_.find( key );
-		if( i != systemfont_.end() ) {
-			FontInfo* font = i->second;
-			return new tGenericFreeTypeFace( font->path, ttstr( facename ), font->index );
-		}
+	}
+
+	// System fonts must remain available even after an asset font is loaded.
+	// Prefer an exact style, then fall back to the family so FreeType can
+	// synthesize bold/italic when Android only ships a Regular face.
+	FaceKey key( facename, options&( TVP_TF_ITALIC | TVP_TF_BOLD ) );
+	auto i = systemfont_.find( key );
+	if( i != systemfont_.end() ) {
+		FontInfo* font = i->second;
+		return new tGenericFreeTypeFace( font->path, ttstr( facename ), font->index );
+	}
+	auto systemface = std::find_if(systemfaces_.begin(), systemfaces_.end(),
+		[facename]( const FontInfo* font ) {
+			return font->facename == facename ||
+				std::find(font->aliases.begin(), font->aliases.end(), facename) != font->aliases.end();
+		});
+	if( systemface != systemfaces_.end() ) {
+		FontInfo* font = *systemface;
+		return new tGenericFreeTypeFace( font->path, ttstr( facename ), font->index );
 	}
 	return nullptr;
 }

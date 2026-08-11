@@ -997,19 +997,19 @@ struct tTVPFileInfo
 	static const tjs_int EMPTY_FILE = 0x02;
 
 	ttstr FilePath;
+	ttstr FileName;
 	iTJSDispatch2* Property = nullptr;
 	tjs_int Flag = 0;
 
-	tTVPFileInfo( const ttstr& path, tjs_int exist )
-		: FilePath( path ), Flag( exist ) {
-	}
-	tTVPFileInfo( const ttstr& path, iTJSDispatch2* prop = nullptr )
-	: FilePath(path), Property(prop)
+	tTVPFileInfo( const ttstr& path, const ttstr& name,
+		tjs_int flag = 0, iTJSDispatch2* prop = nullptr )
+	: FilePath(path), FileName(name), Property(prop), Flag(flag)
 	{
 		if( Property ) Property->AddRef();
 	}
 	tTVPFileInfo( const tTVPFileInfo& info )
-	: FilePath(info.FilePath), Property(info.Property), Flag(info.Flag )
+	: FilePath(info.FilePath), FileName(info.FileName),
+		Property(info.Property), Flag(info.Flag )
 	{
 		if( Property ) Property->AddRef();
 	}
@@ -1022,6 +1022,7 @@ struct tTVPFileInfo
 		if (this != &rhs) {
 			if( Property ) Property->Release();
 			FilePath = rhs.FilePath;
+			FileName = rhs.FileName;
 			Property = rhs.Property;
 			Flag = rhs.Flag;
 			if( Property )
@@ -1154,10 +1155,11 @@ static tjs_uint TVPRebuildAutoPathTable()
 						{
 							if(!TJS_strchr(name.c_str() + in_arc_name_len, TJS_W('/')))
 							{
-								ttstr sname = TVPExtractStorageName(name);
+								ttstr actualname = TVPExtractStorageName(name);
+								ttstr sname = actualname;
 								sname.ToLowerCase();
 								// TODO アーカイブの時もプロパティ情報追加
-								TVPAutoPathTable.Add(sname, tTVPFileInfo(path) );
+								TVPAutoPathTable.Add(sname, tTVPFileInfo(path, actualname) );
 								count ++;
 							}
 						}
@@ -1207,24 +1209,29 @@ static tjs_uint TVPRebuildAutoPathTable()
 					ttstr fname = TVPChopStorageExt( *i );
 					auto file = lister.list.find( fname );
 					if( file != lister.list.end() ) {
-						ttstr sname = *file;
+						ttstr actualname = *file;
+						ttstr sname = actualname;
 						sname.ToLowerCase();
 						// ファイルがある場合
-						lister.list.erase( sname );
-						TVPAutoPathTable.Add( sname, tTVPFileInfo( path, tTVPFileInfo::EXIST_PROP ) );
+						lister.list.erase( file );
+						TVPAutoPathTable.Add( sname,
+							tTVPFileInfo( path, actualname, tTVPFileInfo::EXIST_PROP ) );
 					} else {
 						ttstr sname = fname;
 						sname.ToLowerCase();
-						TVPAutoPathTable.Add( sname, tTVPFileInfo( path, tTVPFileInfo::EXIST_PROP | tTVPFileInfo::EMPTY_FILE ) );
+						TVPAutoPathTable.Add( sname,
+							tTVPFileInfo( path, fname,
+								tTVPFileInfo::EXIST_PROP | tTVPFileInfo::EMPTY_FILE ) );
 					}
 				}
 			}
 			// プロパティのないファイルを追加する
 			for( auto i = lister.list.begin(); i != lister.list.end(); i++)
 			{
-				ttstr sname = *i;
+				ttstr actualname = *i;
+				ttstr sname = actualname;
 				sname.ToLowerCase();
-				TVPAutoPathTable.Add(sname, tTVPFileInfo(path) );
+				TVPAutoPathTable.Add(sname, tTVPFileInfo(path, actualname) );
 				count ++;
 			}
 		}
@@ -1291,7 +1298,7 @@ ttstr TVPGetPlacedPath(const ttstr & name)
 	if(result && (result->Flag & tTVPFileInfo::EMPTY_FILE) == 0 )
 	{
 		// found in table
-		ttstr found = result->FilePath + storagename;
+		ttstr found = result->FilePath + result->FileName;
 		TVPAutoPathCache.Add(name, found);
 		return found;
 	}
@@ -1368,7 +1375,7 @@ iTJSDispatch2* TVPGetFilePropertyNoAddRef( const ttstr& name )
 	if( result && ( result->Flag & tTVPFileInfo::EXIST_PROP) ) {
 		// found in table
 		if( !result->Property ) {
-			ttstr path = result->FilePath + name + ".prop";
+			ttstr path = result->FilePath + result->FileName + ".prop";
 			tTJSVariant dic;
 			ttstr mode;
 			if( TJSReadDictionaryObject( dic, path, mode ) == TJS_S_OK ) {

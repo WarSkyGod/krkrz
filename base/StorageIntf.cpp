@@ -1145,6 +1145,20 @@ static tjs_uint TVPRebuildAutoPathTable()
 				// get first index which the item has 'in_arc_name' as its start
 				// of the string.
 				tjs_int i = arc->GetFirstIndexStartsWith(in_arc_name);
+#if defined(__OHOS__)
+				if(i == -1)
+				{
+					/* The archive index may not be sorted (third-party xp3
+					 * packers): GetFirstIndexStartsWith is a binary search
+					 * that requires a sorted index. Fall back to a linear
+					 * scan so auto paths still resolve. */
+					for(i = 0; i < (tjs_int)storagecount; i++)
+					{
+						if(arc->GetName(i).StartsWith(in_arc_name)) break;
+					}
+					if(i >= (tjs_int)storagecount) i = -1;
+				}
+#endif
 				if(i != -1)
 				{
 					for(; i < (tjs_int)storagecount; i++)
@@ -1153,7 +1167,17 @@ static tjs_uint TVPRebuildAutoPathTable()
 
 						if(name.StartsWith(in_arc_name))
 						{
+#if defined(__OHOS__)
+							/* The archive root auto path ("archive>") must
+							 * activate EVERY member, including deeply nested
+							 * files (system/movie/*.mp4): the original check
+							 * only activates the first level below the
+							 * registered prefix. */
+							if(in_arc_name_len == 0 ||
+								!TJS_strchr(name.c_str() + in_arc_name_len, TJS_W('/')))
+#else
 							if(!TJS_strchr(name.c_str() + in_arc_name_len, TJS_W('/')))
+#endif
 							{
 								ttstr actualname = TVPExtractStorageName(name);
 								ttstr sname = actualname;
